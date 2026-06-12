@@ -342,10 +342,23 @@ function showEndingScreen() {
 
 // 更新淘汰赛对阵表（将败者替换为胜者）
 function updateKnockoutBracket(loser, winner) {
-  // 简化：从剩余晋级球队中随机选择一个作为中国队的下一轮对手
-  const remainingTeams = gameState.knockoutTeams
+  // 避免小组赛同组对手过早相遇（临时方案）
+  const chinaGroupOpponents = gameState.chinaOpponents; // 中国队小组赛对手
+
+  // 获取剩余晋级球队
+  let remainingTeams = gameState.knockoutTeams
     .map(t => t.team)
     .filter(t => t !== "中国" && t !== loser);
+
+  // 如果是决赛前的轮次，排除小组赛对手
+  if (gameState.knockoutRound < 5) { // 5=决赛
+    const validOpponents = remainingTeams.filter(t => !chinaGroupOpponents.includes(t));
+    // 如果有有效的对手（非小组赛对手），从它们中选择
+    if (validOpponents.length > 0) {
+      remainingTeams = validOpponents;
+    }
+    // 如果没有有效对手（理论上不应该发生），则允许对阵小组赛对手
+  }
 
   // 随机选一个对手
   const nextOpponent = remainingTeams[Math.floor(Math.random() * remainingTeams.length)];
@@ -654,18 +667,50 @@ function determineAllKnockoutTeams() {
 
 // 生成淘汰赛对阵表
 function generateKnockoutBracket(teams) {
-  // 简化：随机配对，但确保中国队有对手
-  const bracket = [];
-  const shuffled = [...teams].sort(() => Math.random() - 0.5);
+  // 避免小组赛同组对手过早相遇（临时方案）
+  const chinaGroupOpponents = gameState.chinaOpponents; // 中国队小组赛对手
 
+  // 简单方法：随机配对，如果中国队在首轮遇到小组赛对手，则重新随机
+  // 最多尝试100次
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const shuffled = [...teams].sort(() => Math.random() - 0.5);
+    const bracket = [];
+
+    let valid = true;
+    for (let i = 0; i < shuffled.length; i += 2) {
+      const teamA = shuffled[i].team;
+      const teamB = shuffled[i + 1].team;
+
+      // 检查是否是中国队 vs 小组赛对手（决赛前不允许）
+      // 注意：这里只检查首轮（32强），后续轮次由updateKnockoutBracket处理
+      if ((teamA === "中国" && chinaGroupOpponents.includes(teamB)) ||
+          (teamB === "中国" && chinaGroupOpponents.includes(teamA))) {
+        valid = false;
+        break;
+      }
+
+      bracket.push({
+        teamA: teamA,
+        teamB: teamB,
+        round: 0 // 32强
+      });
+    }
+
+    if (valid) {
+      return bracket;
+    }
+  }
+
+  // 如果100次都失败（理论上不可能），返回随机对阵
+  const shuffled = [...teams].sort(() => Math.random() - 0.5);
+  const bracket = [];
   for (let i = 0; i < shuffled.length; i += 2) {
     bracket.push({
       teamA: shuffled[i].team,
       teamB: shuffled[i + 1].team,
-      round: 0 // 32强
+      round: 0
     });
   }
-
   return bracket;
 }
 
