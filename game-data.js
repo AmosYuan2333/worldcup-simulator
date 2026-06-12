@@ -1,282 +1,261 @@
-// 2026世界杯游戏数据
-// 风格：诙谐搞笑、滑稽、黑色幽默
+// 游戏数据文件 - 根据2026世界杯球队资料和模拟游戏生成规则
+// 创建日期：2026-06-12
 
-const GameData = {
-    // 48支参赛球队（基于2026年世界杯各大洲席位分配）
-    teams: [
-        // 欧洲区 16支
-        "法国", "英格兰", "荷兰", "葡萄牙", "意大利", "西班牙",
-        "德国", "克罗地亚", "丹麦", "比利时", "瑞士", "塞尔维亚",
-        "波兰", "奥地利", "匈牙利", "罗马尼亚",
-        
-        // 非洲区 9支
-        "塞内加尔", "摩洛哥", "突尼斯", "阿尔及利亚", "尼日利亚",
-        "埃及", "加纳", "喀麦隆", "科特迪瓦",
-        
-        // 亚洲区 8支
-        "日本", "韩国", "伊朗", "沙特阿拉伯", "澳大利亚",
-        "卡塔尔", "阿联酋", "伊拉克",
-        
-        // 南美洲区 6支
-        "巴西", "阿根廷", "乌拉圭", "哥伦比亚", "智利", "厄瓜多尔",
-        
-        // 中北美及加勒比地区 6支（含东道主）
-        "美国", "墨西哥", "加拿大", "哥斯达黎加", "牙买加", "巴拿马",
-        
-        // 大洋洲 1支
-        "新西兰",
-        
-        // 跨洲附加赛 2支（虚构）
-        "苏格兰", "秘鲁"
-    ],
+// ============================================
+// 1. 球队数据（48支球队）
+// ============================================
 
-    // 12个小组（A-L组，每组4队）
-    groups: {
-        'A': ['法国', '塞内加尔', '新西兰', '苏格兰'],
-        'B': ['英格兰', '美国', '伊朗', '加纳'],
-        'C': ['阿根廷', '墨西哥', '波兰', '喀麦隆'],
-        'D': ['巴西', '荷兰', '埃及', '卡塔尔'],
-        'E': ['德国', '西班牙', '日本', '哥斯达黎加'],
-        'F': ['葡萄牙', '摩洛哥', '韩国', '秘鲁'],
-        'G': ['意大利', '克罗地亚', '沙特阿拉伯', '牙买加'],
-        'H': ['比利时', '塞尔维亚', '澳大利亚', '阿联酋'],
-        'I': ['瑞士', '伊拉克', '巴拿马', '罗马尼亚'],
-        'J': ['丹麦', '奥地利', '阿尔及利亚', '科特迪瓦'],
-        'K': ['乌拉圭', '匈牙利', '突尼斯', '智利'],
-        'L': ['哥伦比亚', '厄瓜多尔', '尼日利亚', '英格兰']
-    },
+const teamsData = {
+  // Group A
+  "墨西哥": { group: "A", isHost: true, strength: 4, winRates: [0.95, 0.75, 0.60, 0.50, 0.30], star: "圣地亚哥·希门尼斯", description: "中北美霸主，主场作战优势明显" },
+  "南非": { group: "A", isHost: false, strength: 2, winRates: [0.70, 0.40, 0.25, 0.15, 0.05], star: "未知球星", description: "非洲传统球队，但近年实力下滑" },
+  "韩国": { group: "A", isHost: false, strength: 4, winRates: [0.90, 0.70, 0.55, 0.45, 0.25], star: "孙兴慜、金敏在", description: "亚洲顶尖球队，孙兴慜领衔" },
+  "捷克": { group: "A", isHost: false, strength: 4, winRates: [0.90, 0.70, 0.55, 0.45, 0.25], star: "帕特里克·希克", description: "欧洲中游强队，战术纪律严明" },
 
-    // 搞笑的退赛原因
-    withdrawalReasons: [
-        {
-            team: "法国",
-            reason: "法国队在出发前发现训练用的足球全都是冒牌货，上面印着'Made in China'，队员表示'这球我们踢不习惯，我们只踢真皮手工缝制的'，最终决定退赛以抗议国际足联的采购失误。",
-            funny_detail: "队长姆巴佩在新闻发布会上说：'我们的战术是基于优质足球的，用这种球，我怎么过人？'"
-        },
-        {
-            team: "巴西",
-            reason: "巴西队的全队在机场准备出发时，发现他们的签证被误发成了'桑巴舞表演签证'而不是'运动员签证'，美国海关表示'你们只能跳舞，不能踢球'。",
-            funny_detail: "内马尔在机场跳起了桑巴，试图证明签证官的判断是对的。"
-        },
-        {
-            team: "阿根廷",
-            reason: "梅西在赛前发现赞助商把他名字印错了，印成了'梅西瓜'，他觉得很尴尬，表示'我不能吃自己名字的谐音'，愤而退赛。",
-            funny_detail: "实际上赞助商解释说是字体问题，但梅西已经买了西瓜汁庆祝退赛。"
-        },
-        {
-            team: "英格兰",
-            reason: "英格兰队要求比赛用茶必须是伯爵茶，但美国提供的全是咖啡，队员表示'没有下午茶，我们踢不了球'，最终选择退赛。",
-            funny_detail: "索斯盖特教练说：'我们可以输球，但不能没有茶。'"
-        },
-        {
-            team: "德国",
-            reason: "德国队在训练中发现球场草坪不够整齐，要求按德国标准重新铺设，组委会表示做不到，德国队表示'我们只在完美草坪上踢球'，退赛。",
-            funny_detail: "德国队带了测量草坪平整度的仪器，结果发现误差达到了惊人的2毫米。"
-        },
-        {
-            team: "日本",
-            reason: "日本队要求所有比赛都必须准时开始，误差不超过5秒，但国际足联表示这不可能，日本队觉得'这不专业'，退赛表示抗议。",
-            funny_detail: "日本队甚至带了秒表，在开幕式上计时，发现晚了3秒，立刻提出退赛。"
-        },
-        {
-            team: "韩国",
-            reason: "韩国队要求所有球员必须每天吃泡菜，但国际足联禁止在球场内吃泡菜，韩国队表示'没有泡菜我们没有战斗力'，退赛。",
-            funny_detail: "孙兴慜在新闻发布会上说：'我们的战术体系是建立在泡菜基础上的。'"
-        },
-        {
-            team: "美国",
-            reason: "作为东道主，美国队要求所有比赛都必须有啦啦队和中场秀，但国际足联表示这是世界杯不是超级碗，美国队觉得'不够娱乐'，退赛。",
-            funny_detail: "美国队已经排练好了中场秀，包括烟花和无人机表演。"
-        }
-    ],
+  // Group B
+  "加拿大": { group: "B", isHost: true, strength: 3, winRates: [0.85, 0.65, 0.50, 0.35, 0.20], star: "阿方索·戴维斯、乔纳森·戴维", description: "东道主，年轻有活力" },
+  "波黑": { group: "B", isHost: false, strength: 2, winRates: [0.75, 0.45, 0.30, 0.20, 0.10], star: "埃丁·哲科", description: "东欧球队，身体对抗强" },
+  "卡塔尔": { group: "B", isHost: false, strength: 2, winRates: [0.70, 0.40, 0.25, 0.15, 0.05], star: "阿克拉姆·阿菲夫", description: "2022年世界杯东道主" },
+  "瑞士": { group: "B", isHost: false, strength: 4, winRates: [0.90, 0.70, 0.55, 0.45, 0.25], star: "格拉尼特·扎卡", description: "欧洲稳定球队，擅长防守反击" },
 
-    // 赛前选择（简化为一个综合选择）
-    preMatchChoices: [
-        {
-            text: "🛡️ 铁桶阵+低调言论（5-4-1阵型+谦虚采访）",
-            description: "全员退守，放低姿态，争取不丢太多球",
-            effect: { defense: 15, attack: -5, morale: 5, pressure: -10 },
-            result_text: "你决定摆出铁桶阵，并表示'能参赛已经很荣幸'。球迷：'这很中国'"
-        },
-        {
-            text: "⚔️ 全攻全守+放狠话（疯狂进攻+豪言壮语）",
-            description: "不顾一切往前冲，赛前豪言要夺冠",
-            effect: { attack: 15, defense: -5, morale: 15, pressure: 20 },
-            result_text: "你决定疯狂进攻，并在采访中说'我们要踢出亚洲冠军的风采'。球迷：'勇气可嘉'"
-        },
-        {
-            text: "🎭 迷惑战术+搞怪路线（穿拖鞋+幽默采访）",
-            description: "让对手猜不透，用幽默化解压力",
-            effect: { morale: 20, luck: 15, confusion: 20, pressure: -15 },
-            result_text: "你决定穿拖鞋上场，并在采访中说'我们是为旅游而来的'。媒体：'中国队很可爱'"
-        },
-        {
-            text: "🧘 心理战+练心态（更衣室打麻将+看喜剧）",
-            description: "通过打麻将和看电影提升团队默契",
-            effect: { morale: 25, luck: 20, stamina: 10 },
-            result_text: "你在更衣室组织打麻将，并让球员看《功夫足球》。球员：'这很科学'"
-        }
-    ],
+  // Group C
+  "巴西": { group: "C", isHost: false, strength: 5, winRates: [0.99, 0.85, 0.75, 0.65, 0.55], star: "内马尔、维尼修斯", description: "足球王国，五星巴西" },
+  "摩洛哥": { group: "C", isHost: false, strength: 3, winRates: [0.85, 0.65, 0.50, 0.35, 0.20], star: "哈基姆·齐耶赫", description: "2022年世界杯四强，爆冷专业户" },
+  "海地": { group: "C", isHost: false, strength: 1, winRates: [0.30, 0.10, 0.05, 0.03, 0.01], star: "未知球星", description: "加勒比海球队，实力有限" },
+  "苏格兰": { group: "C", isHost: false, strength: 2, winRates: [0.75, 0.45, 0.30, 0.20, 0.10], star: "安德鲁·罗伯逊", description: "英伦三岛球队，拼抢积极" },
 
-    // 赛中事件
-    matchEvents: [
-        {
-            type: 'positive',
-            text: "对方后卫突然停下来系鞋带，你的球员犹豫要不要继续进攻...",
-            choices: [
-                { text: "继续进攻（体育精神是什么？）", effect: { score_chance: 15 } },
-                { text: "等他系好（体现体育精神）", effect: { morale: 10, score_chance: -5 } }
-            ]
-        },
-        {
-            type: 'negative',
-            text: "你的守门员突然说想上厕所，但比赛正在进行...",
-            choices: [
-                { text: "让他去（反正也扑不到球）", effect: { goals_conceded: 1 } },
-                { text: "让他憋着（为了国家荣誉）", effect: { morale: -15, goals_conceded: 0 } }
-            ]
-        },
-        {
-            type: 'funny',
-            text: "对方球迷开始用中文喊'加油'，但发音很奇怪，听起来像'煎饼果子'...",
-            choices: [
-                { text: "笑着继续踢（保持好心态）", effect: { morale: 10 } },
-                { text: "生气（觉得被嘲笑）", effect: { morale: -10, aggression: 15 } }
-            ]
-        },
-        {
-            type: 'tactical',
-            text: "对方领先一球，开始拖延时间...",
-            choices: [
-                { text: "也拖延时间（反正也追不上了）", effect: { time_waste: 5 } },
-                { text: "疯狂进攻（不到最后一秒不放弃）", effect: { attack: 10, score_chance: 10 } }
-            ]
-        },
-        {
-            type: 'lucky',
-            text: "对方球员突然滑倒，球滚向你们的球门...但速度很慢...",
-            choices: [
-                { text: "慢慢走过去捡球（反正也进不了）", effect: { luck: 5 } },
-                { text: "疯狂回追（展现拼搏精神）", effect: { morale: 15, stamina: -15 } }
-            ]
-        },
-        {
-            type: 'referee',
-            text: "裁判判给你们一个点球，但慢镜头显示...没犯规...",
-            choices: [
-                { text: "老实告诉裁判（体育精神）", effect: { morale: 15, penalty: 'cancel' } },
-                { text: "假装没看见（千载难逢的机会）", effect: { penalty: 'take', risk: 20 } }
-            ]
-        },
-        {
-            type: 'injury',
-            text: "你的主力前锋受伤了，但队医说只是抽筋...",
-            choices: [
-                { text: "换人（谨慎起见）", effect: { attack: -5, substitution: 1 } },
-                { text: "让他继续（轻伤不下火线）", effect: { attack: 5, risk: 15 } }
-            ]
-        },
-        {
-            type: 'weather',
-            text: "突然下起了大雨，球场变成游泳池...",
-            choices: [
-                { text: "适应雨战（中国南方球队的优势）", effect: { morale: 10, performance: 10 } },
-                { text: "抱怨天气（这怎么踢）", effect: { morale: -10, performance: -10 } }
-            ]
-        },
-        {
-            type: 'supernatural',
-            text: "上半场结束前，有人看到UFO出现在球场上方，所有球员都停下来看...",
-            choices: [
-                { text: "继续比赛（别管外星人了）", effect: { focus: 15 } },
-                { text: "也看UFO（这比比赛精彩）", effect: { focus: -20, luck: 15 } }
-            ]
-        },
-        {
-            type: 'food',
-            text: "中场休息时，球员们发现更衣室里有一桌火锅...",
-            choices: [
-                { text: "吃火锅（补充能量）", effect: { stamina: 20, digestion: -10 } },
-                { text: "忍住不吃（保持竞技状态）", effect: { willpower: 15 } }
-            ]
-        }
-    ],
+  // Group D
+  "美国": { group: "D", isHost: true, strength: 4, winRates: [0.90, 0.70, 0.55, 0.45, 0.25], star: "克里斯蒂安·普利西奇", description: "东道主，年轻有天赋" },
+  "巴拉圭": { group: "D", isHost: false, strength: 3, winRates: [0.80, 0.60, 0.45, 0.30, 0.15], star: "未知球星", description: "南美球队，作风硬朗" },
+  "澳大利亚": { group: "D", isHost: false, strength: 2, winRates: [0.70, 0.40, 0.25, 0.15, 0.05], star: "马修·莱基", description: "大洋洲霸主，身体对抗强" },
+  "土耳其": { group: "D", isHost: false, strength: 3, winRates: [0.85, 0.65, 0.50, 0.35, 0.20], star: "哈坎·恰尔汗奥卢", description: "西亚技术流，具备爆冷能力" },
 
-    // 淘汰赛对手（安排较弱的对手）
-    knockoutOpponents: [
-        { stage: 'Round of 32', opponents: ['新西兰', '巴拿马', '加纳', '喀麦隆'] },
-        { stage: 'Round of 16', opponents: ['苏格兰', '秘鲁', '阿尔及利亚', '突尼斯'] },
-        { stage: 'Quarter-final', opponents: ['科特迪瓦', '伊拉克', '阿联酋', '牙买加'] },
-        { stage: 'Semi-final', opponents: ['埃及', '摩洛哥', '塞内加尔'] },
-        { stage: 'Final', opponents: ['英格兰', '法国', '巴西', '阿根廷'] }
-    ],
+  // Group E
+  "德国": { group: "E", isHost: false, strength: 5, winRates: [0.98, 0.80, 0.70, 0.60, 0.50], star: "约书亚·基米希", description: "四星德国，战术严谨" },
+  "库拉索": { group: "E", isHost: false, strength: 1, winRates: [0.25, 0.08, 0.04, 0.02, 0.01], star: "未知球星", description: "小岛球队，实力有限" },
+  "科特迪瓦": { group: "E", isHost: false, strength: 3, winRates: [0.85, 0.65, 0.50, 0.35, 0.20], star: "塞巴斯蒂安·阿莱", description: "非洲大象，身体强壮" },
+  "厄瓜多尔": { group: "E", isHost: false, strength: 2, winRates: [0.75, 0.45, 0.30, 0.20, 0.10], star: "恩纳·瓦伦西亚", description: "南美球队，高原主场优势" },
 
-    // 比赛结果描述
-    matchResults: {
-        win: [
-            "奇迹！中国队赢了！全国人民都惊呆了！",
-            "这不可能！中国队居然赢了！外星人入侵了吗？",
-            "历史性的一刻！中国队获胜！球迷们哭了！",
-            "胜利！虽然对方少打了两个人...但赢就是赢！"
-        ],
-        lose: [
-            "意料之中的失败，但过程很搞笑",
-            "输了，但球员们表示'我们尽力了'，虽然没人信",
-            "失败是成功之母，但中国足球可能已经有很多'母亲'了",
-            "输球不丢人，丢人的是...算了，都很丢人"
-        ],
-        draw: [
-            "平局！中国队创造了历史！",
-            "平局也是分！球迷们已经很满足了",
-            "平局，双方都很'满意'（其实都不满意）"
-        ]
-    },
+  // Group F
+  "荷兰": { group: "F", isHost: false, strength: 5, winRates: [0.98, 0.80, 0.70, 0.60, 0.50], star: "维吉尔·范迪克", description: "无冕之王，全攻全守" },
+  "日本": { group: "F", isHost: false, strength: 4, winRates: [0.90, 0.70, 0.55, 0.45, 0.25], star: "久保建英、三笘薰", description: "亚洲技术流代表" },
+  "瑞典": { group: "F", isHost: false, strength: 3, winRates: [0.85, 0.65, 0.50, 0.35, 0.20], star: "亚历山大·伊萨克", description: "北欧球队，身体强壮" },
+  "突尼斯": { group: "F", isHost: false, strength: 2, winRates: [0.70, 0.40, 0.25, 0.15, 0.05], star: "未知球星", description: "北非球队，防守反击" },
 
-    // 晋级描述
-    advancementMessages: [
-        "不可思议！中国队居然晋级了！这是因为...哦，是因为赛制改了，小组第三也能晋级...",
-        "中国队晋级了！虽然只赢了1场，但其他队都互相踢平了！",
-        "奇迹继续！中国队进入淘汰赛！全国放假一天！",
-        "中国队晋级了！对手因为各种原因退赛了...这运气也是实力的一部分！"
-    ],
+  // Group G
+  "比利时": { group: "G", isHost: false, strength: 4, winRates: [0.95, 0.75, 0.60, 0.50, 0.30], star: "凯文·德布劳内", description: "欧洲红魔，黄金一代" },
+  "埃及": { group: "G", isHost: false, strength: 2, winRates: [0.70, 0.40, 0.25, 0.15, 0.05], star: "穆罕默德·萨拉赫", description: "法老军团，依赖萨拉赫" },
+  "伊朗": { group: "G", isHost: false, strength: 2, winRates: [0.70, 0.40, 0.25, 0.15, 0.05], star: "迈赫迪·塔雷米", description: "波斯铁骑，身体对抗强" },
+  "新西兰": { group: "G", isHost: false, strength: 1, winRates: [0.35, 0.12, 0.06, 0.03, 0.01], star: "克里斯·伍德", description: "大洋洲球队，实力有限" },
 
-    // 淘汰赛晋级描述
-    knockoutMessages: [
-        "天啊！中国队进入了下一轮！对手在赛前吃了坏肚子...",
-        "晋级！对方主力球员在热身时受伤了...",
-        "奇迹！点球大战我们赢了！对方守门员去上厕所错过了点球！",
-        "中国队晋级！虽然0:0平局，但对方因为穿错球衣被判负！"
-    ],
+  // Group H
+  "西班牙": { group: "H", isHost: false, strength: 5, winRates: [0.98, 0.80, 0.70, 0.60, 0.50], star: "佩德里、加维", description: "传控足球代表，年轻有天赋" },
+  "佛得角": { group: "H", isHost: false, strength: 1, winRates: [0.25, 0.08, 0.04, 0.02, 0.01], star: "未知球星", description: "非洲岛国球队，实力有限" },
+  "沙特阿拉伯": { group: "H", isHost: false, strength: 2, winRates: [0.70, 0.40, 0.25, 0.15, 0.05], star: "未知球星", description: "西亚球队，2022年曾爆冷" },
+  "乌拉圭": { group: "H", isHost: false, strength: 4, winRates: [0.90, 0.70, 0.55, 0.45, 0.25], star: "达尔文·努涅斯", description: "南美传统强队，作风硬朗" },
 
-    // 最终结局
-    endings: {
-        champion: {
-            title: "完美结局：世界杯冠军！🏆",
-            description: "在一系列不可思议的事件后，中国队居然夺冠了！\n\n全国人民疯了！习主席接见了全体队员！\n\n中国足球从此站起来了！\n\n但仔细一想，可能是因为：\n1. 所有强队都因为搞笑原因退赛了\n2. 决赛因为点球大战时对方守门员去上厕所了\n3. 你的战术其实是'让对手笑到没力气踢球'\n\n不管怎样，这是奇迹！"
-        },
-        runner_up: {
-            title: "亚军：虽败犹荣！🥈",
-            description: "中国队获得了世界杯亚军！\n\n虽然在决赛中0:1输给了巴西，但全国人民已经很满足了！\n\n回国后，全体队员得到了英雄般的欢迎！\n\n记者问：'下次目标是？'\n教练：'先想想怎么赢下一场友谊赛...'"
-        },
-        semi_final: {
-            title: "四强：创造历史！🎉",
-            description: "中国队进入了世界杯四强！\n\n虽然在半决赛中输了，但已经创造了亚洲足球的历史！\n\n球迷们表示：'这辈子值了'！\n\n回国后，球队受到了隆重的欢迎！"
-        },
-        quarter_final: {
-            title: "八强：超出预期！⚽",
-            description: "中国队进入了八强！\n\n这已经超出了所有人的预期！\n\n虽然在四分之一决赛中输了，但全场只输了0:2！\n\n守门员还扑出了一个点球（虽然是因为对方滑倒了）！"
-        },
-        round_of_16: {
-            title: "十六强：不错的成绩！👍",
-            description: "中国队进入了十六强！\n\n虽然在八分之一决赛中被淘汰，但已经很不错了！\n\n三场小组赛：1胜1平1负，积4分！\n\n球迷们表示：'至少我们赢了一次！'"
-        },
-        group_stage: {
-            title: "小组赛出局：正常发挥 🤷",
-            description: "中国队小组赛出局了，但大家觉得很正常。\n\n毕竟，能参加世界杯已经是奇迹了。\n\n三场比赛：\n1. 0:2 输给对手\n2. 1:1 平局（进的那球是对方乌龙）\n3. 0:1 输给对手\n\n球迷们表示：'至少我们参与了！'"
-        },
-        funny: {
-            title: "搞笑结局：虽然输了但成了网红 😂",
-            description: "中国队虽然输了所有比赛，但因为场上的搞笑表现，全队都成了网红！\n\n守门员的'扑球失败合集'在抖音上有10亿播放量！\n\n前锋的'射门打飞机'视频成了表情包！\n\n你们上了所有国家的头条，不是因为球技，而是因为幽默感！\n\n国际足联邀请你们参加'世界杯最佳娱乐奖'颁奖典礼！"
-        }
-    }
+  // Group I (死亡之组)
+  "法国": { group: "I", isHost: false, strength: 5, winRates: [0.99, 0.85, 0.75, 0.65, 0.55], star: "基利安·姆巴佩", description: "卫冕冠军（2018），夺冠最大热门" },
+  "塞内加尔": { group: "I", isHost: false, strength: 3, winRates: [0.85, 0.65, 0.50, 0.35, 0.20], star: "萨迪奥·马内", description: "非洲冠军，具备爆冷能力" },
+  "挪威": { group: "I", isHost: false, strength: 3, winRates: [0.85, 0.65, 0.50, 0.35, 0.20], star: "埃尔林·哈兰德", description: "北欧新星，哈兰德领衔" },
+  "伊拉克": { group: "I", isHost: false, strength: 2, winRates: [0.70, 0.40, 0.25, 0.15, 0.05], star: "未知球星", description: "西亚球队，拼搏精神强" },
+
+  // Group J
+  "阿根廷": { group: "J", isHost: false, strength: 5, winRates: [0.99, 0.85, 0.75, 0.65, 0.55], star: "利昂内尔·梅西", description: "卫冕冠军（2022），梅西最后一舞？" },
+  "阿尔及利亚": { group: "J", isHost: false, strength: 2, winRates: [0.70, 0.40, 0.25, 0.15, 0.05], star: "未知球星", description: "北非球队，技术流" },
+  "奥地利": { group: "J", isHost: false, strength: 3, winRates: [0.85, 0.65, 0.50, 0.35, 0.20], star: "大卫·阿拉巴", description: "中欧球队，战术纪律严明" },
+  "约旦": { group: "J", isHost: false, strength: 1, winRates: [0.30, 0.10, 0.05, 0.03, 0.01], star: "未知球星", description: "西亚球队，实力有限" },
+
+  // Group K
+  "葡萄牙": { group: "K", isHost: false, strength: 5, winRates: [0.98, 0.80, 0.70, 0.60, 0.50], star: "克里斯蒂亚诺·罗纳尔多", description: "欧洲强队，C罗最后一舞？" },
+  "刚果民主共和国": { group: "K", isHost: false, strength: 2, winRates: [0.70, 0.40, 0.25, 0.15, 0.05], star: "未知球星", description: "非洲球队，身体强壮" },
+  "乌兹别克斯坦": { group: "K", isHost: false, strength: 2, winRates: [0.70, 0.40, 0.25, 0.15, 0.05], star: "未知球星", description: "中亚球队，防守稳固" },
+  "哥伦比亚": { group: "K", isHost: false, strength: 3, winRates: [0.85, 0.65, 0.50, 0.35, 0.20], star: "未知球星", description: "南美球队，技术流" },
+
+  // Group L
+  "英格兰": { group: "L", isHost: false, strength: 5, winRates: [0.98, 0.80, 0.70, 0.60, 0.50], star: "哈里·凯恩", description: "三狮军团，年轻有天赋" },
+  "克罗地亚": { group: "L", isHost: false, strength: 4, winRates: [0.90, 0.70, 0.55, 0.45, 0.25], star: "卢卡·莫德里奇", description: "格子军团，2018年亚军" },
+  "加纳": { group: "L", isHost: false, strength: 2, winRates: [0.70, 0.40, 0.25, 0.15, 0.05], star: "未知球星", description: "非洲球队，拼抢积极" },
+  "巴拿马": { group: "L", isHost: false, strength: 1, winRates: [0.30, 0.10, 0.05, 0.03, 0.01], star: "未知球星", description: "中北美球队，实力有限" }
+};
+
+// 中国队数据（替补入选）
+const chinaTeam = {
+  name: "中国",
+  strength: 2, // 全村希望
+  winRates: [0.40, 0.15, 0.08, 0.05, 0.02], // 面对等级1-5的胜率
+  star: "武磊、未知新星",
+  description: "中国男足，奇迹制造者？"
+};
+
+// ============================================
+// 2. 退赛球队和搞笑理由
+// ============================================
+
+const withdrawalReasons = [
+  { team: "法国", reason: "发现足球是冒牌货，要求使用正宗法国足球" },
+  { team: "巴西", reason: "签证被错误送到巴西（南美洲），全队迷路" },
+  { team: "德国", reason: "战术板被狗狗咬碎，无法制定战术" },
+  { team: "西班牙", reason: "全队沉迷弗拉门戈舞，忘记比赛" },
+  { team: "葡萄牙", reason: "C罗要求独家代言权，否则退赛" },
+  { team: "比利时", reason: "薯条供应不足，全队罢工" },
+  { team: "荷兰", reason: "全队去种郁金香了" },
+  { team: "墨西哥", reason: "墨西哥球迷太热情，把对手吓跑了" },
+  { team: "美国", reason: "发现世界杯不在美国举办，拒绝参赛" },
+  { team: "加拿大", reason: "全队去滑冰了" },
+  { team: "阿根廷", reason: "梅西说要退役，全队心态崩了" }
+];
+
+// ============================================
+// 3. 赛前选择选项
+// ============================================
+
+const preMatchOptions = [
+  {
+    id: "defense",
+    name: "🛡️ 铁桶阵+低调言论",
+    tactic: "摆大巴，防守反击",
+    media: "谦虚低调，减少压力",
+    target: "面对强队",
+    bonus: { 1: [0, 5], 2: [5, 10], 3: [10, 20], 4: [20, 35], 5: [30, 50] }, // [min, max] 面对等级1-5的胜率提升
+    funnyDescription: "全队练习缩在禁区，连球童都参与防守",
+    funnyMedia: "赛前采访：'我们就是来凑数的，能输少点就不错了'"
+  },
+  {
+    id: "attack",
+    name: "⚔️ 全攻全守+放狠话",
+    tactic: "全力进攻，高压逼抢",
+    media: "放狠话，心理战",
+    target: "面对弱队和同级球队",
+    bonus: { 1: [20, 30], 2: [15, 25], 3: [10, 20], 4: [5, 10], 5: [0, 5] },
+    funnyDescription: "全队观看《少林足球》，学习如何一脚定江山",
+    funnyMedia: "赛前采访：'我们要踢出美丽足球，进他个10-0！'"
+  },
+  {
+    id: "trick",
+    name: "🎭 迷惑战术+搞怪路线",
+    tactic: "随机变换阵型",
+    media: "搞怪行为，扰乱对手",
+    target: "任意场景，增加趣味性",
+    bonus: { 1: [0, 30], 2: [0, 25], 3: [0, 20], 4: [0, 15], 5: [0, 10] }, // 随机范围
+    funnyDescription: "让球员穿拖鞋训练，对手以为我们在练气功",
+    funnyMedia: "赛前采访：'我们的战术是——没有战术'",
+    special: { probability: 0.2, effect: "对手被我们的搞怪行为搞懵了，心态崩了", bonusAdd: 30 }
+  },
+  {
+    id: "psychology",
+    name: "🧘 心理战+练心态",
+    tactic: "重点练点球、定位球",
+    media: "心理辅导，团队建设",
+    target: "关键比赛（淘汰赛、生死战）",
+    bonus: { 1: [10, 15], 2: [8, 12], 3: [6, 10], 4: [4, 8], 5: [2, 5] },
+    funnyDescription: "请来少林寺高僧为球员开光",
+    funnyMedia: "赛前采访：'我们已经做好了最坏的打算——点球大战'",
+    special: { penaltyBonus: 0.3, extraTimeBonus: 0.5 } // 点球大战胜率+30%，加时赛体能消耗-50%
+  }
+];
+
+// ============================================
+// 4. 赛中事件（搞笑事件）
+// ============================================
+
+const matchEvents = [
+  // 搞笑事件（影响进球数，必须为整数）
+  { type: "funny", probability: 0.2, description: "对手守门员突然被看台上的美女吸引，中国队轻松破门", effect: { teamA: 1, teamB: 0 } },
+  { type: "funny", probability: 0.15, description: "中国队球员突然内急，裁判允许他先去上厕所", effect: { delay: 5 } }, // 延迟5分钟
+  { type: "funny", probability: 0.18, description: "现场观众集体喊'加油'，对手心态崩了，乌龙球！", effect: { teamA: 1, teamB: 0 } },
+  { type: "funny", probability: 0.12, description: "球被一只突然闯入的流浪狗叼走，比赛中断10分钟", effect: { delay: 10 } },
+  { type: "funny", probability: 0.1, description: "中国队球员鞋带开了，弯腰系鞋带时意外挡住了对手的射门", effect: { teamA: 0, teamB: 0 } },
+
+  // 红黄牌事件（影响进球数，必须为整数）
+  { type: "card", probability: 0.15, description: "中国队球员吃黄牌，防守出现漏洞", effect: { teamA: 0, teamB: 1 } }, // 对手可能进球
+  { type: "card", probability: 0.08, description: "对手球员吃红牌下场，中国队多一人优势", effect: { teamA: 1, teamB: 0 } }, // 中国队可能进球
+
+  // 伤病事件（影响进球数，必须为整数）
+  { type: "injury", probability: 0.1, description: "中国队主力球员受伤下场，防守变弱", effect: { teamA: 0, teamB: 1 } }, // 对手可能进球
+  { type: "injury", probability: 0.06, description: "对手主力球员受伤下场，中国队机会来了", effect: { teamA: 1, teamB: 0 } }, // 中国队可能进球
+
+  // 关键机会事件（正常）
+  { type: "keyOpportunity", probability: 1.0, description: "关键机会！" } // 这个一定会触发，用于关键机会抽签
+];
+
+// ============================================
+// 5. 赛后评论（搞笑）
+// ============================================
+
+const postMatchComments = {
+  win: [
+    "中国队赢了！全国人民激动得把电视机都砸了！",
+    "奇迹！中国队创造了历史！",
+    "球迷们涌上街头庆祝，交通瘫痪了！",
+    "对手教练赛后表示：'这是中国队给我们上的最宝贵的一课'"
+  ],
+  lose: [
+    "虽败犹荣，中国队输得很有艺术感",
+    "中国队虽败犹荣，赢得了尊重",
+    "球迷表示：'至少比国足平时踢得好'",
+    "对手表示：'赢中国队压力很大，他们太不可预测了'"
+  ],
+  draw: [
+    "平局！中国队创造了历史——第一次在世界杯上拿到平局！",
+    "平局也是胜利！中国队展现了顽强的斗志",
+    "球迷表示：'平局可以接受，至少没输'",
+    "媒体标题：'中国队：我们是一只沉睡的雄狮'"
+  ]
+};
+
+// ============================================
+// 6. 结局
+// ============================================
+
+const endings = [
+  {
+    id: "perfect",
+    name: "完美结局",
+    condition: "中国队夺冠",
+    description: "中国队夺得2026年世界杯冠军！全国人民沸腾了！总统亲自接见，球员们成了民族英雄！"
+  },
+  {
+    id: "good",
+    name: "好结局",
+    condition: "中国队进入4强或8强",
+    description: "中国队创造了历史最好成绩！虽然没能夺冠，但已经赢得了全世界的尊重！"
+  },
+  {
+    id: "normal",
+    name: "普通结局",
+    condition: "中国队小组赛出线但淘汰赛首轮出局",
+    description: "中国队小组赛出线了！虽然淘汰赛首轮出局，但已经超越了所有人的预期！"
+  },
+  {
+    id: "bad",
+    name: "坏结局",
+    condition: "中国队小组赛未出线",
+    description: "中国队小组赛未能出线...但球迷们表示：'至少我们参与了世界杯'"
+  },
+  {
+    id: "funny",
+    name: "搞笑结局",
+    condition: "中国队虽然输了，但赢得了全场最佳气氛奖",
+    description: "中国队虽然没能走得很远，但凭借搞笑的表现赢得了全场最佳气氛奖！球迷们表示：'这是我们看过最有趣的世界杯'"
+  }
+];
+
+// ============================================
+// 7. 分组数据
+// ============================================
+
+const groupsData = {
+  "A": ["墨西哥", "南非", "韩国", "捷克"],
+  "B": ["加拿大", "波黑", "卡塔尔", "瑞士"],
+  "C": ["巴西", "摩洛哥", "海地", "苏格兰"],
+  "D": ["美国", "巴拉圭", "澳大利亚", "土耳其"],
+  "E": ["德国", "库拉索", "科特迪瓦", "厄瓜多尔"],
+  "F": ["荷兰", "日本", "瑞典", "突尼斯"],
+  "G": ["比利时", "埃及", "伊朗", "新西兰"],
+  "H": ["西班牙", "佛得角", "沙特阿拉伯", "乌拉圭"],
+  "I": ["法国", "塞内加尔", "挪威", "伊拉克"],
+  "J": ["阿根廷", "阿尔及利亚", "奥地利", "约旦"],
+  "K": ["葡萄牙", "刚果民主共和国", "乌兹别克斯坦", "哥伦比亚"],
+  "L": ["英格兰", "克罗地亚", "加纳", "巴拿马"]
 };

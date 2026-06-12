@@ -3,47 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2026世界杯：中国男足的奇迹之旅</title>
+    <title>2026年世界杯模拟器 - 中国男足的奇迹之旅</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap">
 </head>
 <body>
+    <!-- 游戏主容器 -->
     <div id="game-container">
+        <!-- 标题区域 -->
         <header id="game-header">
-            <h1>🏆 2026世界杯：中国男足的奇迹之旅 🏆</h1>
-            <p class="subtitle">—— 一个关于梦想、幽默和黑色喜剧的故事</p>
+            <h1>🏆 2026年世界杯模拟器 🏆</h1>
+            <p class="subtitle">—— 中国男足的奇迹之旅 ——</p>
         </header>
 
-        <main id="game-main">
-            <div id="story-panel" class="panel">
-                <div id="story-text"></div>
-            </div>
-
-            <div id="choice-panel" class="panel">
-                <h2 id="choice-title"></h2>
-                <div id="choices-container"></div>
-            </div>
-
-            <div id="match-panel" class="panel" style="display: none;">
-                <h2 id="match-title"></h2>
-                <div id="match-status"></div>
-                <div id="match-events"></div>
-                <div id="match-result"></div>
-            </div>
-
-            <div id="progress-panel" class="panel">
-                <h3>赛事进度</h3>
-                <div id="progress-info"></div>
-                <div id="team-status"></div>
-            </div>
+        <!-- 游戏主内容区域 -->
+        <main id="app">
+            <!-- 游戏内容将在这里动态渲染 -->
         </main>
 
+        <!-- 游戏信息栏 -->
         <footer id="game-footer">
-            <button id="start-btn" class="btn">开始游戏</button>
-            <button id="next-btn" class="btn" style="display: none;">继续</button>
-            <button id="restart-btn" class="btn" style="display: none;">重新开始</button>
+            <p class="game-info">诙谐搞笑 · 滑稽幽默 · 黑色幽默</p>
+            <p class="game-credit">Based on 2026 FIFA World Cup</p>
         </footer>
     </div>
 
+    <!-- 加载脚本 -->
     <script src="game-data.js"></script>
     <script src="game-logic.js"></script>
     <script src="game-ui.js"></script>

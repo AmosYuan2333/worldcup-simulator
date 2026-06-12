@@ -1,243 +1,237 @@
-// 游戏UI交互
-class GameUI {
-    constructor(gameLogic) {
-        this.logic = gameLogic;
-        this.storyPanel = document.getElementById('story-text');
-        this.choicePanel = document.getElementById('choice-panel');
-        this.choiceTitle = document.getElementById('choice-title');
-        this.choicesContainer = document.getElementById('choices-container');
-        this.matchPanel = document.getElementById('match-panel');
-        this.matchTitle = document.getElementById('match-title');
-        this.matchStatus = document.getElementById('match-status');
-        this.matchEvents = document.getElementById('match-events');
-        this.matchResult = document.getElementById('match-result');
-        this.progressPanel = document.getElementById('progress-panel');
-        this.progressInfo = document.getElementById('progress-info');
-        this.teamStatus = document.getElementById('team-status');
-        
-        this.startBtn = document.getElementById('start-btn');
-        this.nextBtn = document.getElementById('next-btn');
-        this.restartBtn = document.getElementById('restart-btn');
-    }
+// 游戏UI文件 - 负责界面显示和用户交互
+// 根据模拟游戏生成规则.md 实现（修复版）
 
-    // 显示故事文本
-    showStory(title, text, showNextBtn = true) {
-        this.hideAllPanels();
-        
-        this.storyPanel.innerHTML = `<h2>${title}</h2><p>${text}</p>`;
-        this.storyPanel.style.display = 'block';
-        this.storyPanel.classList.add('fade-in');
-        
-        if (showNextBtn) {
-            this.nextBtn.style.display = 'inline-block';
-        }
-        
-        this.updateProgress();
-    }
+// ==========================================
+// 1. UI渲染函数
+// ==========================================
 
-    // 显示选择（简化为一个选择）
-    showChoices(title, choices, callback) {
-        this.hideAllPanels();
-        
-        this.choiceTitle.textContent = title;
-        this.choicesContainer.innerHTML = '';
-        
-        choices.forEach((choice, index) => {
-            const btn = document.createElement('button');
-            btn.className = 'choice-btn';
-            btn.innerHTML = `<strong>${choice.text}</strong><br><small>${choice.description}</small>`;
-            btn.onclick = () => {
-                callback(choice, index);
-            };
-            this.choicesContainer.appendChild(btn);
-        });
-        
-        this.choicePanel.style.display = 'block';
-        this.choicePanel.classList.add('fade-in');
-        
-        this.updateProgress();
-    }
+// 显示游戏开始界面
+function renderStartScreen() {
+  return `
+    <div class="start-screen">
+      <h1>🏆 2026年世界杯模拟器 🏆</h1>
+      <h2>—— 中国男足的奇迹之旅 ——</h2>
+      <div class="game-description">
+        <p>诙谐搞笑 · 滑稽幽默 · 黑色幽默</p>
+        <p>作为中国男足主教练，带领球队征战2026年美加墨世界杯！</p>
+      </div>
+      <button id="start-btn" class="btn-start">开始游戏</button>
+    </div>
+  `;
+}
 
-    // 显示比赛
-    showMatch(matchData) {
-        this.hideAllPanels();
-        
-        const stageText = matchData.isKnockout ? `（${matchData.stage}）` : '';
-        this.matchTitle.textContent = `比赛：${matchData.opponent} vs 中国 ${stageText}`;
-        this.matchStatus.innerHTML = `<div class="emoji-large">⚽</div><p>比赛开始！</p>`;
-        this.matchEvents.innerHTML = '';
-        this.matchResult.innerHTML = '';
-        
-        this.matchPanel.style.display = 'block';
-        this.matchPanel.classList.add('fade-in');
-        
-        // 模拟比赛过程
-        this.animateMatch(matchData);
-        
-        this.updateProgress();
-    }
+// 显示退赛事件
+function renderWithdrawalEvent(gameState) {
+  return `
+    <div class="withdrawal-event">
+      <h2>💥 突发新闻！</h2>
+      <div class="event-content">
+        <p class="team-name">${gameState.withdrawalTeam}</p>
+        <p class="reason">退赛理由：${gameState.withdrawalReason}</p>
+        <p class="consequence">中国男足替补入选！</p>
+      </div>
+      <div class="china-group">
+        <p>中国队被分配到 <strong>Group ${gameState.chinaGroup}</strong></p>
+        <p>同组对手：${gameState.chinaOpponents.join("、")}</p>
+      </div>
+      <button id="continue-btn" class="btn-continue">继续</button>
+    </div>
+  `;
+}
 
-    // 动画显示比赛过程
-    animateMatch(matchData) {
-        let eventIndex = 0;
-        
-        const showNextEvent = () => {
-            if (eventIndex < matchData.events.length) {
-                const event = matchData.events[eventIndex];
-                const eventDiv = document.createElement('div');
-                eventDiv.className = 'match-event fade-in';
-                eventDiv.innerHTML = `<strong>事件${eventIndex + 1}:</strong> ${event.text}<br><em>选择：${event.choice}</em>`;
-                this.matchEvents.appendChild(eventDiv);
-                this.matchEvents.scrollTop = this.matchEvents.scrollHeight;
-                
-                eventIndex++;
-                setTimeout(showNextEvent, 1500);
-            } else {
-                // 显示比赛结果
-                this.showMatchResult(matchData);
-            }
-        };
-        
-        setTimeout(showNextEvent, 1000);
-    }
+// 显示赛前选择界面
+function renderPreMatchScreen(opponent, preMatchData) {
+  let optionsHtml = "";
+  preMatchData.options.forEach(option => {
+    optionsHtml += `
+      <div class="pre-match-option" data-option-id="${option.id}">
+        <h3>${option.name}</h3>
+        <p class="tactic">战术：${option.tactic}</p>
+        <p class="media">媒体：${option.media}</p>
+        <p class="target">适用：${option.target}</p>
+        <p class="funny-desc">${option.funnyDescription}</p>
+      </div>
+    `;
+  });
 
-    // 显示比赛结果
-    showMatchResult(matchData) {
-        const resultClass = matchData.result === 'win' ? 'result-win' : 
-                          matchData.result === 'lose' ? 'result-lose' : 'result-draw';
-        
-        const resultText = matchData.result === 'win' ? '胜利！' :
-                         matchData.result === 'lose' ? '失败...' : '平局';
-        
-        this.matchStatus.innerHTML = `
-            <div class="emoji-large">${matchData.result === 'win' ? '🎉' : matchData.result === 'lose' ? '😢' : '🤝'}</div>
-            <h3>最终比分</h3>
-            <p style="font-size: 36px;">中国 ${matchData.playerScore} : ${matchData.opponentScore} ${matchData.opponent}</p>
-        `;
-        
-        const randomResult = GameData.matchResults[matchData.result][Math.floor(Math.random() * GameData.matchResults[matchData.result].length)];
-        
-        this.matchResult.className = resultClass;
-        this.matchResult.innerHTML = `
-            <h3>${resultText}</h3>
-            <p>${randomResult}</p>
-        `;
-        
-        this.nextBtn.style.display = 'inline-block';
-        
-        this.updateProgress();
-    }
+  return `
+    <div class="pre-match-screen">
+      <h2>⚽ 赛前准备：中国 vs ${opponent}</h2>
+      <p class="instruction">请选择一个赛前策略（选项效果不告知玩家）：</p>
+      <div class="options-container">
+        ${optionsHtml}
+      </div>
+      <div class="selected-option" id="selected-option-info" style="display:none;">
+        <p>已选择：<span id="selected-option-name"></span></p>
+        <p class="funny-media" id="selected-option-media"></p>
+        <button id="confirm-btn" class="btn-confirm">确认选择</button>
+      </div>
+    </div>
+  `;
+}
 
-    // 显示晋级消息
-    showAdvancement(message) {
-        this.hideAllPanels();
-        
-        this.storyPanel.innerHTML = `
-            <h2>🎉 晋级啦！</h2>
-            <div class="emoji-large">⬆️</div>
-            <p>${message}</p>
-        `;
-        this.storyPanel.style.display = 'block';
-        this.storyPanel.classList.add('fade-in');
-        
-        this.nextBtn.style.display = 'inline-block';
-        
-        this.updateProgress();
-    }
+// 显示比赛中界面（动态比分）
+function renderMatchScreen(scoreA, scoreB, events, currentOpportunity, totalOpportunities) {
+  let eventsHtml = "";
+  
+  // 只显示已经发生事件
+  for (let i = 0; i < currentOpportunity; i++) {
+    if (events[i]) {
+      const event = events[i];
+      let eventClass = "";
+      let eventText = "";
 
-    // 显示淘汰赛结果
-    showKnockoutResult(result) {
-        if (result.type === 'advance') {
-            const message = GameData.knockoutMessages[Math.floor(Math.random() * GameData.knockoutMessages.length)];
-            this.showStory(
-                `进入${result.stage}！`,
-                `${message}\n\n准备好迎接下一场比赛！`,
-                true
-            );
-        } else if (result.type === 'champion') {
-            // 夺冠，直接显示结局
-            this.showEnding(GameData.endings.champion);
-        }
-    }
+      if (event.type === "goal") {
+        eventClass = "event-goal";
+        eventText = `⚽ ${event.minute}' ${event.description}`;
+      } else if (event.type === "nothing") {
+        eventClass = "event-nothing";
+        eventText = `😅 ${event.minute}' ${event.description}`;
+      } else if (event.type === "funny") {
+        eventClass = "event-funny";
+        eventText = `😂 ${event.description}`;
+      }
 
-    // 显示结局
-    showEnding(ending) {
-        this.hideAllPanels();
-        
-        this.storyPanel.innerHTML = `
-            <h2>${ending.title}</h2>
-            <div class="emoji-large">🏆</div>
-            <p style="white-space: pre-line;">${ending.description}</p>
-        `;
-        this.storyPanel.style.display = 'block';
-        this.storyPanel.classList.add('fade-in');
-        
-        this.restartBtn.style.display = 'inline-block';
-        this.nextBtn.style.display = 'none';
-        
-        this.updateProgress();
+      eventsHtml += `<div class="match-event ${eventClass}">${eventText}</div>`;
     }
+  }
 
-    // 更新进度
-    updateProgress() {
-        const progress = this.logic.getProgressInfo();
-        
-        let progressText = '';
-        let statusText = '';
-        
-        if (progress.stage === 'start') {
-            progressText = '游戏未开始';
-        } else if (progress.stage === 'withdrawal') {
-            progressText = '退赛事件已发生，准备参赛';
-        } else if (progress.stage === 'groupStage') {
-            progressText = `小组赛：${progress.matchesPlayed}/${progress.totalGroupMatches} 场`;
-            statusText = `
-                <p>积分：${progress.results.points} | 胜：${progress.results.wins} 平：${progress.results.draws} 负：${progress.results.losses}</p>
-                <p>进球：${progress.results.goalsFor} | 失球：${progress.results.goalsAgainst} | 净胜球：${progress.results.goalsFor - progress.results.goalsAgainst}</p>
-            `;
-        } else if (progress.stage === 'knockout') {
-            const stageNames = ['', '32强', '16强', '八强', '四强', '决赛'];
-            progressText = `淘汰赛：${stageNames[progress.knockoutStage]}阶段`;
-        } else if (progress.stage === 'end') {
-            progressText = '比赛结束';
-        }
-        
-        this.progressInfo.textContent = progressText;
-        this.teamStatus.innerHTML = statusText || '准备中...';
-        
-        this.progressPanel.style.display = 'block';
-    }
+  return `
+    <div class="match-screen">
+      <h2>⚽ 比赛中：中国 ${scoreA} - ${scoreB} ${currentMatchResult ? currentMatchResult.teamB : ''}</h2>
+      <div class="match-info">
+        <p>关键机会：${currentOpportunity}/${totalOpportunities}</p>
+        <div class="scoreboard">
+          <span class="team-a">中国 ${scoreA}</span>
+          <span class="vs">vs</span>
+          <span class="team-b">${currentMatchResult ? currentMatchResult.teamB : ''} ${scoreB}</span>
+        </div>
+      </div>
+      <div class="match-events">
+        <h3>比赛事件：</h3>
+        ${eventsHtml}
+      </div>
+    </div>
+  `;
+}
 
-    // 隐藏所有面板
-    hideAllPanels() {
-        this.storyPanel.style.display = 'none';
-        this.choicePanel.style.display = 'none';
-        this.matchPanel.style.display = 'none';
-        
-        this.nextBtn.style.display = 'none';
-    }
+// 显示赛后界面
+function renderPostMatchScreen(matchResult, postMatchData) {
+  return `
+    <div class="post-match-screen">
+      <h2>🏁 比赛结束</h2>
+      <div class="match-result">
+        <p class="score">最终比分：中国 ${matchResult.scoreA} - ${matchResult.scoreB} ${matchResult.teamB}</p>
+        <p class="winner">
+          ${matchResult.scoreA > matchResult.scoreB ? "🎉 中国队获胜！" :
+            matchResult.scoreA < matchResult.scoreB ? "😢 中国队失利..." : "🤝 平局！"}
+        </p>
+      </div>
+      <div class="post-match-comment">
+        <p>${postMatchData.comment}</p>
+      </div>
+      <div class="group-standings">
+        <h3>📊 Group ${postMatchData.chinaPosition} 积分榜：</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>球队</th>
+              <th>场次</th>
+              <th>胜</th>
+              <th>平</th>
+              <th>负</th>
+              <th>进球</th>
+              <th>失球</th>
+              <th>积分</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${postMatchData.standings.map((team, index) => `
+              <tr class="${team.team === '中国' ? 'china-row' : ''}">
+                <td>${index + 1}</td>
+                <td>${team.team}</td>
+                <td>${team.played}</td>
+                <td>${team.won}</td>
+                <td>${team.drawn}</td>
+                <td>${team.lost}</td>
+                <td>${team.goalsFor}</td>
+                <td>${team.goalsAgainst}</td>
+                <td>${team.points}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="next-match-info">
+        <p>中国队目前排在小组第 <strong>${postMatchData.chinaPosition}</strong> 位</p>
+        <p>${postMatchData.chinaPosition <= 2 ? "🎯 出线形势良好！" : "⚠️ 出线形势严峻！"}</p>
+      </div>
+      <button id="next-match-btn" class="btn-next-match">下一场比赛</button>
+    </div>
+  `;
+}
 
-    // 显示按钮
-    showBtn(btnType) {
-        if (btnType === 'start') {
-            this.startBtn.style.display = 'inline-block';
-            this.nextBtn.style.display = 'none';
-            this.restartBtn.style.display = 'none';
-        } else if (btnType === 'next') {
-            this.nextBtn.style.display = 'inline-block';
-        } else if (btnType === 'restart') {
-            this.restartBtn.style.display = 'inline-block';
-            this.nextBtn.style.display = 'none';
-        }
-    }
+// 显示结局界面
+function renderEndingScreen(ending) {
+  return `
+    <div class="ending-screen">
+      <h2>🏆 游戏结束 🏆</h2>
+      <div class="ending-content">
+        <h3>${ending.name}</h3>
+        <p class="ending-description">${ending.description}</p>
+      </div>
+      <button id="restart-btn" class="btn-restart">重新开始</button>
+    </div>
+  `;
+}
 
-    // 添加属性显示
-    showAttributes() {
-        const attrs = this.logic.gameState.attributes;
-        const attrText = `
-            <p>攻击力：${attrs.attack} | 防守力：${attrs.defense}</p>
-            <p>士气：${attrs.morale} | 体能：${attrs.stamina} | 运气：${attrs.luck}</p>
-        `;
-        return attrText;
+// ==========================================
+// 2. UI交互函数（已在main.js中定义）
+// ==========================================
+
+// 绑定赛前选择事件
+function bindPreMatchEvents() {
+  const options = document.querySelectorAll('.pre-match-option');
+  let selectedOptionId = null;
+
+  options.forEach(option => {
+    option.addEventListener('click', function() {
+      // 移除其他选项的选中状态
+      options.forEach(opt => opt.classList.remove('selected'));
+
+      // 选中当前选项
+      this.classList.add('selected');
+      selectedOptionId = this.dataset.optionId;
+
+      // 显示选中信息
+      const optionData = preMatchOptions.find(opt => opt.id === selectedOptionId);
+      document.getElementById('selected-option-name').textContent = optionData.name;
+      document.getElementById('selected-option-media').textContent = optionData.funnyMedia;
+      document.getElementById('selected-option-info').style.display = 'block';
+    });
+  });
+
+  // 确认选择按钮
+  document.getElementById('confirm-btn').addEventListener('click', function() {
+    if (selectedOptionId) {
+      // 触发比赛模拟
+      startMatch(selectedOptionId);
+    } else {
+      alert('请先选择一个策略！');
     }
+  });
+}
+
+// 绑定比赛中事件
+function bindMatchEvents() {
+  // 比赛中不需要玩家干预，自动播放
+}
+
+// 绑定赛后事件
+function bindPostMatchEvents() {
+  document.getElementById('next-match-btn').addEventListener('click', function() {
+    // 进行下一场比赛或进入淘汰赛
+    nextMatch();
+  });
 }

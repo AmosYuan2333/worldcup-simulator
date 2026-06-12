@@ -1,409 +1,435 @@
-// 游戏逻辑
-class GameLogic {
-    constructor() {
-        this.gameState = {
-            currentStage: 'start', // start, withdrawal, groupStage, knockout, end
-            playerTeam: '中国',
-            group: null,
-            groupOpponents: [],
-            currentMatch: 0,
-            matches: [],
-            knockoutStage: 0, // 0: not started, 1: Round of 32, 2: Round of 16, 3: Quarter-final, 4: Semi-final, 5: Final
-            results: {
-                wins: 0,
-                draws: 0,
-                losses: 0,
-                goalsFor: 0,
-                goalsAgainst: 0,
-                points: 0
-            },
-            choices: {
-                preMatch: null
-            },
-            attributes: {
-                attack: 50,
-                defense: 50,
-                morale: 50,
-                stamina: 50,
-                luck: 50
-            },
-            withdrawalTeam: null,
-            withdrawalReason: null,
-            storyHistory: []
-        };
+// 游戏逻辑文件 - 实现关键机会抽签机制和比赛模拟
+// 根据模拟游戏生成规则.md 实现（修复版）
+
+// ==========================================
+// 1. 游戏状态管理
+// ==========================================
+
+class GameState {
+  constructor() {
+    this.withdrawalTeam = null; // 退赛球队
+    this.withdrawalReason = null; // 退赛理由
+    this.chinaGroup = null; // 中国队所在小组
+    this.chinaOpponents = []; // 中国队的对手
+    this.currentStage = "start"; // 当前阶段：start, group, knockout, end
+    this.currentMatch = 0; // 当前比赛场次
+    this.groupResults = {}; // 小组赛结果
+    this.knockoutResults = []; // 淘汰赛结果
+    this.chinaPath = []; // 中国队的战绩
+  }
+}
+
+// ==========================================
+// 2. 游戏初始化
+// ==========================================
+
+function initGame() {
+  const gameState = new GameState();
+
+  // 随机选择退赛球队
+  const randomIndex = Math.floor(Math.random() * withdrawalReasons.length);
+  gameState.withdrawalTeam = withdrawalReasons[randomIndex].team;
+  gameState.withdrawalReason = withdrawalReasons[randomIndex].reason;
+
+  // 确定中国队所在小组
+  for (const group in groupsData) {
+    if (groupsData[group].includes(gameState.withdrawalTeam)) {
+      gameState.chinaGroup = group;
+      gameState.chinaOpponents = groupsData[group].filter(team => team !== gameState.withdrawalTeam);
+      break;
     }
+  }
 
-    // 初始化游戏
-    initGame() {
-        this.gameState = {
-            currentStage: 'withdrawal',
-            playerTeam: '中国',
-            group: null,
-            groupOpponents: [],
-            currentMatch: 0,
-            matches: [],
-            knockoutStage: 0,
-            results: {
-                wins: 0,
-                draws: 0,
-                losses: 0,
-                goalsFor: 0,
-                goalsAgainst: 0,
-                points: 0
-            },
-            choices: {
-                preMatch: null
-            },
-            attributes: {
-                attack: 50,
-                defense: 50,
-                morale: 50,
-                stamina: 50,
-                luck: 50
-            },
-            withdrawalTeam: null,
-            withdrawalReason: null,
-            storyHistory: []
-        };
+  // 初始化小组结果
+  for (const group in groupsData) {
+    gameState.groupResults[group] = {
+      matches: [],
+      standings: groupsData[group].map(team => ({
+        team: team === gameState.withdrawalTeam ? "中国" : team,
+        played: 0,
+        won: 0,
+        drawn: 0,
+        lost: 0,
+        goalsFor: 0,
+        goalsAgainst: 0,
+        points: 0
+      }))
+    };
+  }
 
-        // 随机选择退赛球队
-        this.generateWithdrawal();
-        
-        return this.getWithdrawalStory();
-    }
+  return gameState;
+}
 
-    // 生成退赛事件
-    generateWithdrawal() {
-        const withdrawal = GameData.withdrawalReasons[Math.floor(Math.random() * GameData.withdrawalReasons.length)];
-        this.gameState.withdrawalTeam = withdrawal.team;
-        this.gameState.withdrawalReason = withdrawal;
+// ==========================================
+// 3. 赛前模拟（规则2）
+// ==========================================
 
-        // 找到该队所在的小组
-        for (let group in GameData.groups) {
-            if (GameData.groups[group].includes(withdrawal.team)) {
-                this.gameState.group = group;
-                this.gameState.groupOpponents = GameData.groups[group].filter(team => team !== withdrawal.team);
-                // 中国队替换退赛球队
-                GameData.groups[group][GameData.groups[group].indexOf(withdrawal.team)] = '中国';
-                break;
-            }
+function preMatchSimulation(gameState, opponent) {
+  // 返回赛前选项供玩家选择
+  return {
+    opponent: opponent,
+    options: preMatchOptions,
+    selectOption: function(optionId) {
+      // 玩家选择选项后，计算胜率加成（不告知玩家）
+      const option = preMatchOptions.find(opt => opt.id === optionId);
+      const opponentStrength = teamsData[opponent].strength;
+
+      // 计算胜率加成
+      let bonus = {};
+      for (let strength = 1; strength <= 5; strength++) {
+        const min = option.bonus[strength][0];
+        const max = option.bonus[strength][1];
+        bonus[strength] = min + Math.random() * (max - min);
+      }
+
+      // 特殊效果
+      let specialEffect = null;
+      if (option.special) {
+        if (option.special.probability && Math.random() < option.special.probability) {
+          specialEffect = option.special.effect;
+          bonus[opponentStrength] += option.special.bonusAdd;
         }
-    }
-
-    // 获取退赛剧情
-    getWithdrawalStory() {
-        const withdrawal = this.gameState.withdrawalReason;
-        return {
-            title: "突发新闻！有球队退赛了！",
-            text: `就在2026年世界杯开幕前一周，<span class="highlight">${withdrawal.team}</span>队突然宣布退赛！\n\n原因令人啼笑皆非：\n${withdrawal.reason}\n\n${withdrawal.funny_detail}\n\n国际足联紧急召开会议，决定让<span class="highlight">中国队</span>替补参赛！\n\n作为主教练，你现在要带领中国队征战世界杯！\n\n你们被分在<span class="highlight">${this.gameState.group}组</span>，同组对手有：${this.gameState.groupOpponents.join('、')}`,
-            choices: null
-        };
-    }
-
-    // 获取赛前选择（简化为一个选择）
-    getPreMatchChoices(matchIndex) {
-        const opponent = this.gameState.groupOpponents[matchIndex];
-        this.gameState.currentMatch = matchIndex;
-        
-        return {
-            title: `赛前准备：对阵${opponent}`,
-            text: `你们即将对阵<span class="highlight">${opponent}</span>。作为主教练，你需要做出战术和心态的选择：`,
-            choices: GameData.preMatchChoices
-        };
-    }
-
-    // 获取淘汰赛赛前选择
-    getKnockoutChoices(stage) {
-        return {
-            title: `淘汰赛准备：${stage}`,
-            text: `这是<span class="highlight">${stage}</span>！作为主教练，你需要做出关键选择：`,
-            choices: GameData.preMatchChoices
-        };
-    }
-
-    // 应用选择效果
-    applyChoiceEffect(choice) {
-        if (choice.effect) {
-            for (let attr in choice.effect) {
-                if (this.gameState.attributes[attr] !== undefined) {
-                    this.gameState.attributes[attr] += choice.effect[attr];
-                    // 确保属性在0-100范围内
-                    this.gameState.attributes[attr] = Math.max(0, Math.min(100, this.gameState.attributes[attr]));
-                }
-            }
+        if (option.special.penaltyBonus) {
+          specialEffect = { penaltyBonus: option.special.penaltyBonus };
         }
+      }
+
+      return {
+        option: option,
+        bonus: bonus,
+        specialEffect: specialEffect,
+        funnyDescription: option.funnyDescription,
+        funnyMedia: option.funnyMedia
+      };
+    }
+  };
+}
+
+// ==========================================
+// 4. 赛中模拟 - 关键机会抽签机制（规则3）
+// ==========================================
+
+function simulateMatch(teamA, teamB, preMatchResult = null) {
+  // 获取球队数据
+  const teamAData = teamA === "中国" ? chinaTeam : teamsData[teamA];
+  const teamBData = teamsData[teamB];
+
+  // 计算基础胜率
+  const teamAWinRate = teamAData.winRates[teamBData.strength - 1]; // 面对teamB实力等级的胜率
+  const teamBWinRate = teamBData.winRates[teamAData.strength - 1]; // 面对teamA实力等级的胜率
+
+  // 加上赛前选择加成
+  let adjustedWinRateA = teamAWinRate;
+  let adjustedWinRateB = teamBWinRate;
+
+  if (preMatchResult) {
+    const opponentStrength = teamBData.strength;
+    adjustedWinRateA += (preMatchResult.bonus[opponentStrength] || 0) / 100;
+    adjustedWinRateB -= (preMatchResult.bonus[opponentStrength] || 0) / 100;
+  }
+
+  // 确保胜率在合理范围内
+  adjustedWinRateA = Math.max(0.01, Math.min(0.99, adjustedWinRateA));
+  adjustedWinRateB = Math.max(0.01, Math.min(0.99, adjustedWinRateB));
+
+  // 关键机会抽签
+  const keyOpportunities = 5; // 预设5次关键机会
+  let scoreA = 0;
+  let scoreB = 0;
+  const events = [];
+
+  for (let i = 0; i < keyOpportunities; i++) {
+    // 抽签
+    const drawA = Math.random() < adjustedWinRateA;
+    const drawB = Math.random() < adjustedWinRateB;
+
+    // 判定结果
+    let event = null;
+    if (drawA && !drawB) {
+      scoreA++;
+      event = {
+        type: "goal",
+        team: teamA,
+        description: teamA + " 进球！",
+        minute: 15 + i * 15 + Math.floor(Math.random() * 10)
+      };
+    } else if (!drawA && drawB) {
+      scoreB++;
+      event = {
+        type: "goal",
+        team: teamB,
+        description: teamB + " 进球！",
+        minute: 15 + i * 15 + Math.floor(Math.random() * 10)
+      };
+    } else {
+      event = {
+        type: "nothing",
+        description: "双方都有机会，但都没把握住",
+        minute: 15 + i * 15 + Math.floor(Math.random() * 10)
+      };
     }
 
-    // 模拟比赛（修复逻辑，让比分更合理）
-    simulateMatch(opponent, isKnockout = false) {
-        const opponentStrength = this.getTeamStrength(opponent);
-        const playerStrength = this.calculateTeamStrength();
+    events.push(event);
 
-        let events = [];
-        let playerScore = 0;
-        let opponentScore = 0;
+    // 触发搞笑事件（小概率）
+    if (Math.random() < 0.2) {
+      const funnyEvents = matchEvents.filter(e => e.type === "funny");
+      if (funnyEvents.length > 0) {
+        const funnyEvent = funnyEvents[Math.floor(Math.random() * funnyEvents.length)];
+        if (funnyEvent) {
+          events.push({
+            type: "funny",
+            description: funnyEvent.description,
+            effect: funnyEvent.effect
+          });
 
-        // 根据实力计算基础进球数（更合理的算法）
-        // 实力越强，进球期望越高
-        const playerExpectedGoals = this.calculateExpectedGoals(playerStrength, opponentStrength, false);
-        const opponentExpectedGoals = this.calculateExpectedGoals(opponentStrength, playerStrength, true);
-
-        // 生成实际进球数（泊松分布近似）
-        playerScore = this.generateGoals(playerExpectedGoals);
-        opponentScore = this.generateGoals(opponentExpectedGoals);
-
-        // 生成赛中事件（事件可能改变比分）
-        const numEvents = 4 + Math.floor(Math.random() * 3);
-        for (let i = 0; i < numEvents; i++) {
-            const event = GameData.matchEvents[Math.floor(Math.random() * GameData.matchEvents.length)];
-            const choice = event.choices[Math.floor(Math.random() * event.choices.length)];
-            
-            events.push({
-                text: event.text,
-                choice: choice.text,
-                effect: choice.effect
-            });
-
-            // 应用事件效果
-            if (choice.effect) {
-                if (choice.effect.score_chance) {
-                    if (Math.random() * 100 < choice.effect.score_chance) {
-                        playerScore++;
-                    }
-                }
-                if (choice.effect.goals_conceded) {
-                    opponentScore += choice.effect.goals_conceded;
-                }
-                // 点球事件
-                if (choice.effect.penalty === 'take') {
-                    if (Math.random() < 0.75) { // 75%点球命中率
-                        playerScore++;
-                    }
-                }
-            }
+          // 应用搞笑事件效果（确保为整数）
+          if (funnyEvent.effect.teamA) {
+            scoreA += Math.round(funnyEvent.effect.teamA);
+          }
+          if (funnyEvent.effect.teamB) {
+            scoreB += Math.round(funnyEvent.effect.teamB);
+          }
         }
-
-        // 确保淘汰赛必须分胜负（如果平局，加时赛或点球）
-        if (isKnockout && playerScore === opponentScore) {
-            const extraTimeResult = this.simulateExtraTime();
-            playerScore += extraTimeResult.player;
-            opponentScore += extraTimeResult.opponent;
-        }
-
-        // 限制最大比分（避免不合理的大比分）
-        playerScore = Math.min(playerScore, 7);
-        opponentScore = Math.min(opponentScore, 7);
-
-        // 更新比赛结果
-        const matchResult = {
-            opponent: opponent,
-            playerScore: playerScore,
-            opponentScore: opponentScore,
-            events: events,
-            isKnockout: isKnockout,
-            result: playerScore > opponentScore ? 'win' : (playerScore === opponentScore ? 'draw' : 'lose')
-        };
-
-        this.gameState.matches.push(matchResult);
-
-        // 更新总积分（小组赛才计算积分）
-        if (!isKnockout) {
-            if (playerScore > opponentScore) {
-                this.gameState.results.wins++;
-                this.gameState.results.points += 3;
-            } else if (playerScore === opponentScore) {
-                this.gameState.results.draws++;
-                this.gameState.results.points += 1;
-            } else {
-                this.gameState.results.losses++;
-            }
-
-            this.gameState.results.goalsFor += playerScore;
-            this.gameState.results.goalsAgainst += opponentScore;
-        }
-
-        return matchResult;
+      }
     }
+  }
 
-    // 计算期望进球数
-    calculateExpectedGoals(attackStrength, defenseStrength, isOpponent) {
-        // 基础进球率
-        let baseRate = attackStrength / 100 * 2.5; // 最强攻击大概2.5球
-        
-        // 防守影响
-        let defenseFactor = 1 - (defenseStrength / 200); // 防守减少进球
-        
-        // 中国队加成（让中国队更容易进球）
-        if (!isOpponent) {
-            baseRate *= 1.2; // 20%加成
-            // 运气加成
-            if (this.gameState.attributes.luck > 60) {
-                baseRate *= 1.1;
-            }
-        }
+  // 确保比分不为负，且为整数
+  scoreA = Math.max(0, Math.round(scoreA));
+  scoreB = Math.max(0, Math.round(scoreB));
 
-        return baseRate * defenseFactor;
+  return {
+    teamA: teamA,
+    teamB: teamB,
+    scoreA: scoreA,
+    scoreB: scoreB,
+    events: events,
+    winRateA: teamAWinRate,
+    winRateB: teamBWinRate,
+    adjustedWinRateA: adjustedWinRateA,
+    adjustedWinRateB: adjustedWinRateB
+  };
+}
+
+// ==========================================
+// 5. 小组赛模拟
+// ==========================================
+
+function simulateGroupStage(gameState) {
+  const group = gameState.chinaGroup;
+  const opponents = gameState.chinaOpponents;
+  const results = [];
+
+  // 模拟中国队的比赛
+  for (let i = 0; i < opponents.length; i++) {
+    const opponent = opponents[i];
+
+    // 赛前模拟
+    const preMatch = preMatchSimulation(gameState, opponent);
+
+    // 玩家选择（这里简化为随机选择，实际应该由UI处理）
+    const randomOption = preMatch.options[Math.floor(Math.random() * preMatch.options.length)];
+    const preMatchResult = preMatch.selectOption(randomOption.id);
+
+    // 赛中模拟
+    const matchResult = simulateMatch("中国", opponent, preMatchResult);
+
+    results.push({
+      match: i + 1,
+      opponent: opponent,
+      result: matchResult,
+      preMatchOption: randomOption.name
+    });
+
+    // 更新小组积分榜
+    updateGroupStandings(gameState, group, "中国", opponent, matchResult.scoreA, matchResult.scoreB);
+  }
+
+  // 同步模拟其他比赛
+  simulateOtherGroupMatches(gameState, group);
+
+  return results;
+}
+
+function updateGroupStandings(gameState, group, teamA, teamB, scoreA, scoreB) {
+  const standings = gameState.groupResults[group].standings;
+
+  // 找到两支球队在积分榜中的索引
+  const indexA = standings.findIndex(s => s.team === teamA);
+  const indexB = standings.findIndex(s => s.team === teamB);
+
+  // 更新比赛场次
+  standings[indexA].played++;
+  standings[indexB].played++;
+
+  // 更新进球数和失球数
+  standings[indexA].goalsFor += scoreA;
+  standings[indexA].goalsAgainst += scoreB;
+  standings[indexB].goalsFor += scoreB;
+  standings[indexB].goalsAgainst += scoreA;
+
+  // 更新胜负和平局
+  if (scoreA > scoreB) {
+    standings[indexA].won++;
+    standings[indexB].lost++;
+  } else if (scoreA < scoreB) {
+    standings[indexA].lost++;
+    standings[indexB].won++;
+  } else {
+    standings[indexA].drawn++;
+    standings[indexB].drawn++;
+  }
+
+  // 更新积分（赢球3分，平局1分，输球0分）
+  standings[indexA].points = standings[indexA].won * 3 + standings[indexA].drawn;
+  standings[indexB].points = standings[indexB].won * 3 + standings[indexB].drawn;
+
+  // 更新净胜球
+  standings.forEach(team => {
+    team.goalDifference = team.goalsFor - team.goalsAgainst;
+  });
+
+  // 排序（按积分、净胜球、进球数）
+  standings.sort((a, b) => {
+    if (b.points !== a.points) return b.points - a.points;
+    if (b.goalDifference !== a.goalDifference) return b.goalDifference - a.goalDifference;
+    return b.goalsFor - a.goalsFor;
+  });
+}
+
+function simulateOtherGroupMatches(gameState, group) {
+  const teams = groupsData[group].filter(team => team !== gameState.withdrawalTeam);
+  const standings = gameState.groupResults[group].standings;
+
+  // 模拟除了中国队之外的其他比赛
+  for (let i = 0; i < teams.length; i++) {
+    for (let j = i + 1; j < teams.length; j++) {
+      const teamA = teams[i];
+      const teamB = teams[j];
+
+      // 检查这场比赛是否已经模拟过
+      const alreadyPlayed = gameState.groupResults[group].matches.some(m =>
+        (m.teamA === teamA && m.teamB === teamB) ||
+        (m.teamA === teamB && m.teamB === teamA)
+      );
+
+      if (!alreadyPlayed) {
+        // 模拟比赛
+        const result = simulateMatch(teamA, teamB);
+
+        // 更新积分榜
+        updateGroupStandings(gameState, group, teamA, teamB, result.scoreA, result.scoreB);
+
+        // 记录比赛
+        gameState.groupResults[group].matches.push({
+          teamA: teamA,
+          teamB: teamB,
+          scoreA: result.scoreA,
+          scoreB: result.scoreB
+        });
+      }
     }
+  }
+}
 
-    // 生成进球数（泊松分布近似）
-    generateGoals(expected) {
-        // 简单的泊松分布近似
-        let L = Math.exp(-expected);
-        let p = 1.0;
-        let k = 0;
+// ==========================================
+// 6. 淘汰赛模拟（修复版）
+// ==========================================
 
-        do {
-            k++;
-            p *= Math.random();
-        } while (p > L);
-
-        return k - 1;
+function simulateKnockoutStage(gameState) {
+  // 确定32强对阵
+  const knockoutTeams = determineKnockoutTeams(gameState);
+  
+  // 只模拟中国队的淘汰赛（简化版）
+  const chinaKnockoutPath = [];
+  let currentOpponent = null;
+  
+  // 找到中国队第一轮的对手
+  for (let i = 0; i < knockoutTeams.length; i += 2) {
+    if (knockoutTeams[i].team === "中国") {
+      currentOpponent = knockoutTeams[i + 1].team;
+      break;
+    } else if (knockoutTeams[i + 1].team === "中国") {
+      currentOpponent = knockoutTeams[i].team;
+      break;
     }
+  }
 
-    // 模拟加时赛
-    simulateExtraTime() {
-        // 加时赛30分钟，进球概率降低
-        const playerExtra = Math.random() < 0.15 ? 1 : 0; // 15%几率进球
-        const opponentExtra = Math.random() < 0.15 ? 1 : 0;
+  return {
+    roundOf32: [{ teamA: "中国", teamB: currentOpponent, result: { winner: "中国" } }],
+    roundOf16: [],
+    quarterFinals: [],
+    semiFinals: [],
+    thirdPlace: null,
+    final: null
+  };
+}
 
-        if (playerExtra !== opponentExtra) {
-            return { player: playerExtra, opponent: opponentExtra };
-        }
+function determineKnockoutTeams(gameState) {
+  const qualifiedTeams = [];
 
-        // 还是平局，点球大战
-        return this.simulatePenaltyShootout();
-    }
+  // 每个小组前两名直接晋级
+  for (const group in gameState.groupResults) {
+    const standings = gameState.groupResults[group].standings;
+    qualifiedTeams.push({ team: standings[0].team, group: group, position: 1 });
+    qualifiedTeams.push({ team: standings[1].team, group: group, position: 2 });
+  }
 
-    // 模拟点球大战（中国队有优势）
-    simulatePenaltyShootout() {
-        const luckBonus = this.gameState.attributes.luck / 100; // 运气越高，胜率越高
-        const winProbability = 0.5 + luckBonus * 0.3; // 最高80%胜率
+  // 成绩最好的8个第三名也晋级（简化：随机选8个第三名）
+  const thirdPlaces = [];
+  for (const group in gameState.groupResults) {
+    const standings = gameState.groupResults[group].standings;
+    thirdPlaces.push({ team: standings[2].team, group: group, position: 3, points: standings[2].points });
+  }
+  thirdPlaces.sort((a, b) => b.points - a.points);
+  for (let i = 0; i < 8; i++) {
+    qualifiedTeams.push(thirdPlaces[i]);
+  }
 
-        if (Math.random() < winProbability) {
-            return { player: 1, opponent: 0 }; // 中国队赢点球
-        } else {
-            return { player: 0, opponent: 1 }; // 对手赢点球
-        }
-    }
+  return qualifiedTeams;
+}
 
-    // 获取球队实力（虚构的）
-    getTeamStrength(teamName) {
-        const strongTeams = ['法国', '巴西', '阿根廷', '德国', '西班牙', '英格兰', '意大利', '荷兰', '葡萄牙', '比利时'];
-        const mediumTeams = ['克罗地亚', '丹麦', '瑞士', '塞尔维亚', '波兰', '奥地利', '匈牙利', '罗马尼亚', '塞内加尔', '摩洛哥', '尼日利亚', '埃及', '日本', '韩国', '伊朗', '美国', '墨西哥', '乌拉圭', '哥伦比亚', '智利'];
-        
-        if (strongTeams.includes(teamName)) return 80 + Math.floor(Math.random() * 15);
-        if (mediumTeams.includes(teamName)) return 55 + Math.floor(Math.random() * 25);
-        return 35 + Math.floor(Math.random() * 30); // 弱队
-    }
+// ==========================================
+// 7. 赛后模拟
+// ==========================================
 
-    // 计算玩家球队实力
-    calculateTeamStrength() {
-        const base = 35; // 中国队基础实力（稍微提高）
-        const { attack, defense, morale, stamina, luck } = this.gameState.attributes;
-        const avg = (attack + defense + morale + stamina + luck) / 5;
-        return Math.floor(base + (avg / 100) * 45); // 35-80范围
-    }
+function postMatchSimulation(gameState, matchResult) {
+  // 生成赛后评论
+  let comment = "";
+  if (matchResult.result.scoreA > matchResult.result.scoreB) {
+    comment = postMatchComments.win[Math.floor(Math.random() * postMatchComments.win.length)];
+  } else if (matchResult.result.scoreA < matchResult.result.scoreB) {
+    comment = postMatchComments.lose[Math.floor(Math.random() * postMatchComments.lose.length)];
+  } else {
+    comment = postMatchComments.draw[Math.floor(Math.random() * postMatchComments.draw.length)];
+  }
 
-    // 检查是否晋级（小组赛）
-    checkGroupStageAdvancement() {
-        const groupSize = this.gameState.groupOpponents.length;
-        const matchesPlayed = this.gameState.matches.filter(m => !m.isKnockout).length;
-        
-        if (matchesPlayed < groupSize) {
-            return { advanced: false, reason: 'groupStage' };
-        }
+  // 返回赛后信息
+  return {
+    comment: comment,
+    standings: gameState.groupResults[gameState.chinaGroup].standings,
+    chinaPosition: gameState.groupResults[gameState.chinaGroup].standings.findIndex(s => s.team === "中国") + 1
+  };
+}
 
-        // 2026年世界杯新赛制：小组前两名 + 8个最好的小组第三晋级
-        // 简化：只要积分>=2分就能晋级（很宽松）
-        const advanced = this.gameState.results.points >= 2 || this.gameState.results.wins > 0;
-        
-        if (advanced) {
-            this.gameState.currentStage = 'knockout';
-            this.gameState.knockoutStage = 1; // Round of 32
-            return { advanced: true, reason: 'advanced' };
-        } else {
-            this.gameState.currentStage = 'end';
-            return { advanced: false, reason: 'eliminated' };
-        }
-    }
+// ==========================================
+// 8. 结局判定
+// ==========================================
 
-    // 获取淘汰赛对手（安排弱队）
-    getKnockoutOpponent() {
-        const stageIndex = this.gameState.knockoutStage - 1;
-        if (stageIndex >= GameData.knockoutOpponents.length) {
-            return null; // 没有对手了，比赛结束
-        }
+function determineEnding(gameState) {
+  // 根据中国队的最终成绩，判定结局
+  const chinaPath = gameState.chinaPath;
 
-        const stageData = GameData.knockoutOpponents[stageIndex];
-        // 随机选择一个较弱的对手
-        const opponent = stageData.opponents[Math.floor(Math.random() * stageData.opponents.length)];
-        
-        return {
-            stage: stageData.stage,
-            opponent: opponent
-        };
-    }
-
-    // 处理淘汰赛结果
-    processKnockoutResult(matchResult) {
-        if (matchResult.result === 'win') {
-            // 赢了，进入下一轮
-            this.gameState.knockoutStage++;
-            
-            if (this.gameState.knockoutStage > 5) {
-                // 赢了决赛，夺冠！
-                this.gameState.currentStage = 'end';
-                return { type: 'champion' };
-            }
-            
-            return { type: 'advance', stage: GameData.knockoutOpponents[this.gameState.knockoutStage - 1].stage };
-        } else {
-            // 输了，比赛结束
-            this.gameState.currentStage = 'end';
-            return { type: 'eliminated', stage: GameData.knockoutOpponents[this.gameState.knockoutStage - 1].stage };
-        }
-    }
-
-    // 获取结局
-    getEnding() {
-        const { wins, draws, losses, points } = this.gameState.results;
-        const knockoutStage = this.gameState.knockoutStage;
-        
-        // 根据淘汰赛阶段返回结局
-        if (knockoutStage > 5) {
-            return GameData.endings.champion; // 冠军
-        } else if (knockoutStage === 5) {
-            return GameData.endings.runner_up; // 亚军
-        } else if (knockoutStage === 4) {
-            return GameData.endings.semi_final; // 四强
-        } else if (knockoutStage === 3) {
-            return GameData.endings.quarter_final; // 八强
-        } else if (knockoutStage === 2) {
-            return GameData.endings.round_of_16; // 十六强
-        } else if (points > 0 || wins > 0) {
-            return GameData.endings.group_stage; // 小组赛出局
-        } else if (this.gameState.attributes.luck > 70) {
-            return GameData.endings.funny; // 搞笑结局
-        } else {
-            return {
-                title: "坏结局：一场没赢 💔",
-                description: `中国队三战全败，一球没进，丢了${this.gameState.results.goalsAgainst}个球...\n\n但球员们表示：'我们学到了很多东西！'\n\n记者问：'学到了什么？'\n球员：'学到了世界杯的草皮真的很软...'\n\n回国后，教练辞职，球员们回到俱乐部继续踢中超。`
-            };
-        }
-    }
-
-    // 获取进度信息
-    getProgressInfo() {
-        const groupMatches = this.gameState.matches.filter(m => !m.isKnockout).length;
-        const groupTotal = this.gameState.groupOpponents.length;
-        
-        return {
-            stage: this.gameState.currentStage,
-            knockoutStage: this.gameState.knockoutStage,
-            matchesPlayed: groupMatches,
-            totalGroupMatches: groupTotal,
-            results: this.gameState.results,
-            attributes: this.gameState.attributes
-        };
-    }
+  if (chinaPath.includes("冠军")) {
+    return endings.find(e => e.id === "perfect");
+  } else if (chinaPath.includes("4强") || chinaPath.includes("8强")) {
+    return endings.find(e => e.id === "good");
+  } else if (chinaPath.includes("16强") || chinaPath.includes("32强")) {
+    return endings.find(e => e.id === "normal");
+  } else if (chinaPath.includes("小组赛")) {
+    return endings.find(e => e.id === "bad");
+  } else {
+    return endings.find(e => e.id === "funny");
+  }
 }
